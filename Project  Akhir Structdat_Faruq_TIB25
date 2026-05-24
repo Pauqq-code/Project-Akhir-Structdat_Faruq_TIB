@@ -1,0 +1,682 @@
+#include <iostream>
+#include <string>
+#include <vector>
+
+// Pointer & Linked List
+struct Transaksi
+{
+    std::string jenis;
+    int nominal;
+    Transaksi* next;
+};
+
+// Materi Struct
+struct Nasabah
+{
+    std::string nama_nasabah;
+    std::string Alamat;
+    std::string no_NIK;
+    int no_rekening;
+    int pin;
+    int saldo;
+
+    // Pointer Linked List Utama
+    Nasabah* next;
+
+    // Materi STACK ( Riwayat Transaksi - LIFO - ) 
+    Transaksi* riwayatTop;
+};
+
+// Head Linked List Nasabah
+Nasabah* Head_Nasabah = nullptr;
+int Total_Nasabah = 0;
+
+// Materi Stack
+void Tambah_Riwayat(Nasabah* n_Riwayat_nasabah, std::string jenis, int nominal)
+{
+    Transaksi* Transaksi_Baru = new Transaksi
+    {
+        jenis,
+        nominal,
+        n_Riwayat_nasabah->riwayatTop
+    };
+
+    n_Riwayat_nasabah->riwayatTop = Transaksi_Baru;
+}
+
+void Tampilkan_Riwayat(Nasabah* n_Tampilkan_Riwayat)
+{
+    std::cout << " ----------------------------- " << std::endl;
+    std::cout << "       RIWAYAT TRANSAKSI       " << std::endl;
+    std::cout << std::endl;
+
+    Transaksi* Sekarang = n_Tampilkan_Riwayat->riwayatTop;
+
+    if (!Sekarang)
+    {
+        std::cout << "Belum Ada Transaksi ";
+        return;
+    }
+
+    while (Sekarang)
+    {
+        std::cout <<"- " << Sekarang->jenis << ": Rp" << Sekarang->nominal << std::endl;
+        Sekarang = Sekarang->next;
+    }
+}
+
+struct Node_Antrean
+{
+    std::string Nama;
+    Node_Antrean* next;
+};
+Node_Antrean* Antrian_Depan    = nullptr;
+Node_Antrean* Antrian_Belakang = nullptr;
+
+void Tambah_Antrean_Ke_Paling_Belakang(std::string nama)
+{
+    Node_Antrean* Node_Antrean_Baru = new Node_Antrean{nama, nullptr};
+    
+    if (!Antrian_Depan)
+    {
+        Antrian_Depan = Antrian_Belakang = Node_Antrean_Baru;
+    }
+
+    else
+    {
+        Antrian_Belakang->next = Node_Antrean_Baru;
+        Antrian_Belakang = Node_Antrean_Baru;
+    }
+
+    std::cout << "Nasabah " << nama << " Berhasil Masuk Antrean " << std::endl;
+}
+
+void Antrian_Depan_Belakang()
+{
+    if (!Antrian_Depan)
+    {
+        std::cout << "Antrean Kosong : " << std::endl;
+        return;
+    }
+
+    Node_Antrean* temp = Antrian_Depan;
+    std::cout << "Memanggil Antrean : " << temp->Nama << " Silakan ke Teller " << std::endl;
+    
+    Antrian_Depan = Antrian_Depan->next;
+
+    if (!Antrian_Depan) Antrian_Belakang = nullptr;
+    delete temp;
+}
+
+const int UKURAN_HASH = 10;
+Nasabah* Hash_Table[UKURAN_HASH] = {nullptr};
+
+int Fungsi_Hash(std::string NIK)
+{
+    int sum = 0;
+    for (char c : NIK) sum += c;
+    return sum % UKURAN_HASH;
+}
+
+void Tambah_Hash(Nasabah* Tambah_Hash)
+{
+    int idx = Fungsi_Hash(Tambah_Hash->no_NIK);
+}
+
+// Binary Tree
+struct Node_Tree
+{
+    int no_rekening;
+    Nasabah* Data_Nasabah;
+    Node_Tree* Kiri;
+    Node_Tree* Kanan;
+};
+
+Node_Tree* Akar_Tree = nullptr;
+
+Node_Tree* Insert_BTS(Node_Tree* Akar, Nasabah* n_Node_Tree)
+{
+    if (!Akar)
+    {
+        return new Node_Tree
+        {
+            n_Node_Tree->no_rekening, n_Node_Tree, nullptr, nullptr
+        };
+
+        if (n_Node_Tree->no_rekening < Akar->no_rekening)
+            Akar->Kiri = Insert_BTS(Akar->Kiri, n_Node_Tree);
+
+        else
+            Akar->Kanan = Insert_BTS(Akar_Tree->Kanan, n_Node_Tree);
+        
+        return Akar;
+    }
+}
+
+// MATERI FUNGSI REKURSIF
+Nasabah* Cari_BTS(Node_Tree* Akar, int no_rek)
+{
+    if (!Akar || Akar->no_rekening == no_rek)
+    return Akar ? Akar->Data_Nasabah : nullptr;
+
+    if (no_rek < Akar->no_rekening)
+    return Cari_BTS(Akar->Kiri, no_rek);
+
+    return Cari_BTS(Akar->Kanan, no_rek);
+}
+
+void Cetak_Antrean(Node_Tree* Akar)
+{
+    if (!Akar) return;
+    Cetak_Antrean(Akar->Kiri);
+
+    std::cout <<"No. rek : " << Akar->no_rekening << " | Nama : " << Akar->Data_Nasabah->nama_nasabah << std::endl;
+    Cetak_Antrean(Akar->Kanan);
+}
+
+// Materi Graph
+const int MAX_Cabang = 4;
+std::string Nama_Cabang[MAX_Cabang] =
+{
+    "Pusat", "Cabang_Ketintang", "Cabang_Lidah_Wetan", "Cabang_Magetan"
+};
+
+int Graph_Cabang[MAX_Cabang][MAX_Cabang] =
+{
+    {0, 5, 10, 0},
+    {5, 0, 3, 2 },
+    {10, 3, 0, 2},
+    {0, 11, 2, 0},
+};
+
+void Tampilkan_Rute_jaringan()
+{
+    std::cout << " --------------------------------------  " << std::endl;
+    std::cout << "        JARINGAN KANTOR CABANG           " << std::endl;
+
+    for (int i=0; i<MAX_Cabang; i++)
+    {
+        for (int j=0; j<MAX_Cabang; i++)
+        {
+            if (Graph_Cabang[i][j] !=0)
+            {
+                std::cout << Nama_Cabang[i] << " -> " << Nama_Cabang[j] << " (" << Graph_Cabang[i][j] << " KM " << std::endl;
+            }
+        }
+    }
+}
+
+void Urutkan_Nama_Nasabah()
+{
+    if (!Head_Nasabah || !Head_Nasabah->next )
+    return;
+
+    bool Ditukar;
+
+    Nasabah* Pointer1;
+    Nasabah* L_Pointer = nullptr;
+
+    do
+    {
+        Ditukar = false;
+        Pointer1 = Head_Nasabah;
+
+        while (Pointer1->next != L_Pointer)
+        {
+            if (Pointer1->nama_nasabah > Pointer1->next->nama_nasabah)
+            {
+                std::swap(Pointer1->nama_nasabah, Pointer1->next->nama_nasabah);
+                std::swap(Pointer1->Alamat,       Pointer1->next->Alamat);
+                std::swap(Pointer1->no_NIK,       Pointer1->next->no_NIK);
+                std::swap(Pointer1->no_rekening,  Pointer1->next->no_rekening);
+                std::swap(Pointer1->pin,          Pointer1->next->pin);
+                std::swap(Pointer1->saldo,        Pointer1->next->saldo);
+                std::swap(Pointer1->riwayatTop,   Pointer1->next->riwayatTop);
+
+                Ditukar = true;
+            }
+
+            Pointer1 = Pointer1->next;
+        }
+        L_Pointer = Pointer1->next;
+    }
+
+    while (Ditukar);
+}
+
+// Materi Seaching
+Nasabah* Cari_Nama_Nasabah(std::string nama)
+{
+    Nasabah* curr = Head_Nasabah;
+
+    while (curr)
+    {
+        if (curr->nama_nasabah == nama) return curr;
+        curr = curr->next;
+    }
+    return nullptr;
+}
+
+Nasabah* Login_Nasabah()
+{
+    int no_rek, input_pin;
+
+    std::cout << "Masukkan Nomor rekening : ";
+    std::cin >> no_rek;
+
+    Nasabah* P_Login_Nasabah = Cari_BTS(Akar_Tree, no_rek);
+
+    // BInary Search Tree 
+    if(P_Login_Nasabah)
+    {
+        std::cout << "Masukkan PIN : ";
+        std::cin >> input_pin;
+
+        if (P_Login_Nasabah->pin == input_pin)
+        return P_Login_Nasabah;
+    }
+
+    std::cout << "Gogin Gagal !, No Rekening atau PIN salah " << std::endl;
+    return nullptr;
+}
+
+// Menu Admin //
+void Tambah_Nasabah()
+{
+    Nasabah* Profil_Nasabah = new Nasabah();
+
+    std::cout << "Masukkan Nama Nasabah : " ;
+    std::cin.ignore();
+    std::cin >> Profil_Nasabah->nama_nasabah ;
+
+    std::cout << "Masukkan Alamat Rumah : " ;
+    std::cin.ignore();
+    std::cin >> Profil_Nasabah->Alamat ;
+
+    std::cout << "Masukkan NIK          : " ;
+    std::cin >> Profil_Nasabah->no_NIK ;
+
+    std::cout << "Masukkan PIN : " << std::endl;
+    std::cout << "( HARAP DIINGAT BAHWA PIN TIDAK DAPAT DIUBAH ) " << std::endl;
+    
+    do
+    {
+    std::cout << "PIN ( 6 Angka ): " ;
+    std::cin >> Profil_Nasabah->pin ;
+    
+        if (Profil_Nasabah->pin < 100000 || Profil_Nasabah->pin > 999999 )
+        {
+        std::cout << "Maaf, PIN Harus 6 Digit, Coba Lagi " << std::endl;
+        std::cout << std::endl;
+        }
+    }
+
+    while ( Profil_Nasabah->pin < 100000 || Profil_Nasabah->pin > 999999 );
+    
+    // Menghubungkan ke Linked List Utama
+    Profil_Nasabah->next = Head_Nasabah;
+    Head_Nasabah = Profil_Nasabah;
+
+    Akar_Tree = Insert_BTS(Akar_Tree, Profil_Nasabah);
+    Tambah_Hash(Profil_Nasabah);
+
+    Total_Nasabah++;
+
+    // Auto Generate Sederhana
+    Profil_Nasabah->no_rekening = 1001 + Total_Nasabah;
+    Profil_Nasabah->saldo = 0;
+    Profil_Nasabah->riwayatTop = nullptr;
+
+    std::cout << "Nasabah Berhasil Di Daftarkan " << std::endl;
+    
+    std::cout << " --------------------------------- "        << std::endl;
+    std::cout << "       Profil Nasabah Ke " << Total_Nasabah << std::endl;
+    std::cout <<                                                 std::endl;
+    std::cout << "Nama   : " << Profil_Nasabah->nama_nasabah  << std::endl;
+    std::cout << "Alamat : " << Profil_Nasabah->Alamat        << std::endl;
+    std::cout << "NO NIK : " << Profil_Nasabah->no_NIK        << std::endl;
+    std::cout << "( PIN Harus Diingat Sendiri ) "             << std::endl;
+    std::cout << " --------------------------------- "        << std::endl;
+
+    std::cout << " No. Rekening Anda : " << Profil_Nasabah->no_rekening << std::endl;
+
+    char Tambah_nasabah_Kembali;
+
+}
+
+void Cari_Nasabah()
+{
+    std::cout << " ----------------------------------- " << std::endl;
+    std::cout << " Masukkan Nama Nasabah Yang Dicari : " << std::endl;
+    std::cout << std::endl;
+    std::cout << " Nama : " ;
+    
+    std::string Cari_Nama_Nasabah_Masukkan_Nama;
+    std::cin.ignore();
+    std::getline(std::cin, Cari_Nama_Nasabah_Masukkan_Nama);
+    
+    Nasabah* Hasil_Cari_Nasabah = Cari_Nama_Nasabah(Cari_Nama_Nasabah_Masukkan_Nama);
+    
+    if(Hasil_Cari_Nasabah)
+    {
+        std::cout << "            DATA DITEMUKAN           " << std::endl;
+        std::cout << " ----------------------------------- " << std::endl;
+
+        std::cout << "Nama      : " << Hasil_Cari_Nasabah->nama_nasabah << std::endl;
+        std::cout << "Alamat    : " << Hasil_Cari_Nasabah->Alamat       << std::endl;
+        std::cout << "No Rek    : " << Hasil_Cari_Nasabah->no_rekening  << std::endl;
+        std::cout << "Saldo     : " "Rp." << Hasil_Cari_Nasabah->saldo  << std::endl;
+    }
+    
+    else
+    {
+        std::cout << "Nasabah Tidak Ditemukan " << std::endl;
+    }
+}
+
+void Hapus_Nasabah()
+{
+    std::cout << " ------------------------------------------ "  << std::endl;
+    std::cout << " Masukkan Nama Nasabah Yang Ingin Dihapus : "  << std::endl;
+    std::cout << " ------------------------------------------ "  << std::endl;
+    std::cout << "Nama : " ;
+
+    std::string Nama_Nasabah_Yang_Dihapus;
+    std::cin.ignore();
+    std::getline(std::cin, Nama_Nasabah_Yang_Dihapus);
+
+    Nasabah* temp = Head_Nasabah;
+    Nasabah* prev = nullptr;
+
+    if (temp != nullptr && temp->nama_nasabah == Nama_Nasabah_Yang_Dihapus)
+    {
+        Head_Nasabah = temp->next;
+        delete temp;
+
+        std::cout << "Nasabah Berhasil Dihapus " << std::endl;
+
+        Total_Nasabah--;
+        return;
+    }
+
+    while (temp != nullptr && temp->nama_nasabah != Nama_Nasabah_Yang_Dihapus)
+    {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    if (temp == nullptr)
+    {
+        std::cout << "Belum Ada Nasabah " << std::endl;
+        return;
+    }
+
+    prev->next = temp->next;
+    delete temp;
+
+    std::cout << "Nasabah Berhasil Dihapus " <<std::endl;
+    Total_Nasabah--;
+}
+
+// Menu Nasabah //
+void Cek_Saldo_Bank()
+{
+    Nasabah* n_Cek_Saldo_Bank = Login_Nasabah();
+
+    if (n_Cek_Saldo_Bank)
+    {
+    std::cout << " --------------------------------- " << std::endl;
+    std::cout << " Saldo Anda Saat Ini : Rp." << n_Cek_Saldo_Bank->saldo << std::endl;
+    Tampilkan_Riwayat(n_Cek_Saldo_Bank);
+    }
+}
+
+void Tarik_Tunai()
+{
+    Nasabah* n_Tarik_Tunai = Login_Nasabah();
+    if (n_Tarik_Tunai)
+    {
+        int Nominal;
+        std::cout << " ----------------------------------------- " << std::endl;
+        std::cout << " Masukkan Jumlah Uang Yang Ingin Diambil : " << std::endl;
+        
+        if (n_Tarik_Tunai->saldo >= Nominal)
+        {
+            n_Tarik_Tunai->saldo -= Nominal;
+            Tambah_Riwayat(n_Tarik_Tunai, "Tarik Tunai", Nominal);
+
+            std::cout << "Penarikan Berhasil !, Sisa Saldo : Rp." << n_Tarik_Tunai << std::endl;
+        }
+
+        else
+        {
+            std::cout << "Maaf, Saldo Anda Tidak Mencukupi " << std::endl;
+        }
+    }
+}
+
+void Transfer_Bank()
+{
+    std::cout << " ------------------------------ " << std::endl;
+    std::cout << "          TRANSFER BANK         " << std::endl;
+    std::cout << std::endl;
+
+    std::cout << "----- Log In Akun Pengirim -----" << std::endl;
+
+    Nasabah* Pengirim = Login_Nasabah();
+    if (Pengirim)
+    {
+        int rek_Tujuan;
+
+        std::cout << "Masukkan Nomor rekening Tujuan : ";
+        std::cin >> rek_Tujuan;
+
+        Nasabah* Tujuan = Cari_BTS(Akar_Tree, rek_Tujuan);
+        if (Tujuan)
+        {
+            int nominal;
+            std::cout << "Masukkan Nominal Transfer : Rp.";
+            std::cin >> nominal;
+
+            if (Pengirim->saldo >= nominal)
+            {
+                Pengirim->saldo -= nominal;
+                Tujuan->saldo+= nominal;
+
+                Tambah_Riwayat(Pengirim, "Transfer Keluar Ke " + Tujuan->nama_nasabah, nominal);
+                Tambah_Riwayat(Tujuan, "Transfer Masuk Dari " + Pengirim->nama_nasabah, nominal); 
+            
+                std::cout << "Transfer Berhasil Ke " << Tujuan->nama_nasabah << std::endl;
+            }
+
+            else
+            {
+                std::cout << "Rekening Tujuan Tidak Ditemukan " << std::endl;
+            }
+        }
+    }
+
+    
+}
+
+void Tambah_Saldo()
+{
+    Nasabah* n_Tambah_Saldo = Login_Nasabah();
+    if (n_Tambah_Saldo)
+    {
+        int Nominal;
+        std::cout << " --------------------------------- " << std::endl;
+        std::cout << " Masukkan Jumlah Uang : "            << std::endl;
+        std::cin >> Nominal;
+        
+        n_Tambah_Saldo->saldo += Nominal;
+        Tambah_Riwayat(n_Tambah_Saldo, "Setor Tunai", Nominal);
+
+        std::cout << "Setor Tunai Berhasil !, Saldo Baru : Rp." << n_Tambah_Saldo << std::endl;
+    }
+}
+
+int main()
+{
+    std::cout << " ================================= " << std::endl;
+    std::cout << "      BANK SYARIAH SEDERHANA       " << std::endl;
+    std::cout << " ================================= " << std::endl;
+
+    std::cout << "Pilih Menu : "    << std::endl;
+    std::cout << "1. Menu Admin "   << std::endl;
+    std::cout << "2. Menu Nasabah " << std::endl;
+    std::cout << "3. Jaringan ATM " << std::endl;
+    std::cout << "4. Antrean Teller"<< std::endl;
+    std::cout << "5. Keluar Program"<< std::endl;
+
+    std::cout << "Masukkan pilihan Menu : " ;
+    
+    int Menu_awal;
+    std::cin >> Menu_awal ;
+
+    switch (Menu_awal)
+    {
+        case 1 :
+        {
+            std::cout << " ================================= " << std::endl;
+            std::cout << "            MENU ADMIN             " << std::endl;
+            std::cout << " ================================= " << std::endl;
+
+            std::cout << "Pilih Menu : "      << std::endl;
+            std::cout << "1. Tambah Nasabah " << std::endl;
+            std::cout << "2. Cari Nasabah "   << std::endl;
+            std::cout << "3. Hapus Nasabah "  << std::endl;
+
+            std::cout << "4. Urutkan & Tampilkan Semua Rekening" << std::endl;
+            std::cout << "5. Sortir Database Nasabah "           << std::endl;
+            
+            std::cout << " --------------------------------- " << std::endl;
+            std::cout << "Masukkan Pilihan Menu : " ;
+            
+            int Pilihan_Menu_admin;
+            std::cin >> Pilihan_Menu_admin;
+
+            switch (Pilihan_Menu_admin)
+            {
+                case 1: 
+                    Tambah_Nasabah(); 
+                    break;
+                
+                case 2:
+                    Cari_Nasabah();
+                    break;
+
+                case 3:
+                    Hapus_Nasabah();
+                    break;
+
+                case 4:
+                {
+                    std::cout << " Daftar Rekening Terdaftar : " << std::endl;
+                    Cetak_Antrean(Akar_Tree);
+                }
+
+                case 5:
+                {
+                    Urutkan_Nama_Nasabah();
+                    std::cout << "Database Berhasil Diurutkan Berdasarkan Abjad Nama" << std::endl;
+                }
+
+                default : 
+                    break;
+            }
+        }
+        break;
+
+        case 2 : 
+        {
+            std::cout << " ================================= " << std::endl;
+            std::cout << "           MENU NASABAH            " << std::endl;
+            std::cout << " ================================= " << std::endl;
+        
+            std::cout << "Pilih Menu : "      << std::endl;
+            std::cout << "1. Cek Saldo Bank " << std::endl;
+            std::cout << "2. Tarik Tunai "    << std::endl;
+            std::cout << "3. Transfer Tunai " << std::endl;
+            std::cout << "4. Tambah Saldo "   << std::endl;
+            
+            std::cout << " --------------------------------- " << std::endl;
+            std::cout << "Masukkan Pilihan Menu : " ;
+            
+            int Pilihan_Menu_Nasabah;
+            std::cin >> Pilihan_Menu_Nasabah;
+
+            switch (Pilihan_Menu_Nasabah)
+            {
+                case 1: 
+                    Cek_Saldo_Bank();
+                    break;
+
+                case 2:
+                    Tarik_Tunai();
+                    break;
+
+                case 3:
+                    Transfer_Bank();
+                    break;
+
+                case 4:
+                    Tambah_Saldo();
+                    break;
+                
+                default :
+                    break;
+            }
+        }
+        break;
+    
+        case 3:
+        Tampilkan_Rute_jaringan();
+        break;
+
+        case 4:
+        {
+            int Antrean;
+            std::cout << " ================================= " << std::endl;
+            std::cout << "           MENU ANTREAN            " << std::endl;
+            std::cout << " ================================= " << std::endl;
+        
+            std::cout << "1. Ambil Nomor Antrean "        << std::endl;
+            std::cout << "2. Panggil Antrean Selanjutnya" << std::endl;
+            std::cout << " ----------------------------------" << std::endl;
+            std::cout << " Pilihan : ";
+            std::cin >> Antrean ;
+
+            if (Antrean == 1)
+            {
+                std::string Nama_Antrean;
+                std::cout << "Masukkan Nama Anda : ";
+                std::cin.ignore();
+                std::getline(std::cin, Nama_Antrean);
+
+                Tambah_Antrean_Ke_Paling_Belakang(Nama_Antrean);
+            }
+
+            else
+            {
+                Antrian_Depan_Belakang();
+            }
+            
+            break;
+        }
+
+        case 5:
+            std::cout << std::endl;
+            std::cout << "Terimakasih Telah Menggunakan Layanan Bank Syariah, Semoga Harimu Menyenangkan " << std::endl;
+    
+        default:
+            std::cout << "Pilihan Tidak Valid " << std::endl;
+    }
+
+    while (Menu_awal !=5);
+
+    return 0;
+}
+
+
+
